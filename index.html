@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generator Stock Analyzer</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#1e88e5;
+  --bg:#f4f6f9;
+  --card:#ffffff;
+  --text:#333;
+  --success:#2ecc71;
+  --error:#e74c3c;
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  background:var(--bg);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+  padding:20px;
+}
+
+.container{
+  background:var(--card);
+  padding:30px;
+  width:100%;
+  max-width:520px;
+  border-radius:14px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.1);
+  animation:fadeIn 0.6s ease-in-out;
+}
+
+h2{
+  text-align:center;
+  color:var(--primary);
+  margin-bottom:20px;
+}
+
+.form-group{
+  margin-bottom:15px;
+}
+
+label{
+  font-size:13px;
+  font-weight:500;
+}
+
+input,select{
+  width:100%;
+  padding:10px;
+  border-radius:6px;
+  border:1px solid #ccc;
+  margin-top:4px;
+  transition:0.3s;
+}
+
+input:focus,select:focus{
+  border-color:var(--primary);
+  outline:none;
+}
+
+button{
+  width:100%;
+  padding:12px;
+  background:var(--primary);
+  color:white;
+  border:none;
+  border-radius:8px;
+  font-weight:600;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+button:hover{
+  background:#1565c0;
+  transform:scale(1.02);
+}
+
+.status{
+  text-align:center;
+  margin-top:12px;
+  font-weight:500;
+}
+
+.loading{
+  animation:spin 1s linear infinite;
+  display:inline-block;
+}
+
+@keyframes fadeIn{
+  from{opacity:0;transform:translateY(15px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+@keyframes spin{
+  100%{transform:rotate(360deg);}
+}
+
+@media(max-width:480px){
+  .container{padding:20px;}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h2>Generator Stock Analyzer</h2>
+
+<form id="genForm">
+
+<div class="form-group">
+<label>Select Generator</label>
+<select name="generator" required>
+<option value="">Select</option>
+<option value="Big Gen">Big Gen</option>
+<option value="Small Gen">Small Gen</option>
+</select>
+</div>
+
+<div class="form-group">
+<label>Date</label>
+<input type="date" name="date" required>
+</div>
+
+<div class="form-group">
+<label>Day Period</label>
+<select name="period" required>
+<option>Morning</option>
+<option>Afternoon</option>
+<option>Evening</option>
+<option>Night</option>
+<option>Midnight</option>
+</select>
+</div>
+
+<div class="form-group">
+<label>Time On</label>
+<input type="time" name="timeOn" required>
+</div>
+
+<div class="form-group">
+<label>Time Off</label>
+<input type="time" name="timeOff" required>
+</div>
+
+<div class="form-group">
+<label>New Stock At Hand</label>
+<input type="number" name="currentStock" required>
+</div>
+
+<div class="form-group">
+<label>Diesel Purchased</label>
+<input type="number" name="purchased" required>
+</div>
+
+<button type="submit">Submit</button>
+
+<div class="status" id="status"></div>
+</form>
+</div>
+
+<script>
+const scriptURL = "https://script.google.com/macros/s/AKfycbwCNcH0b96rY7-if-2JiEeh513c7OS3SqKxVtAIivLpzfJuNzjKX7ITDNG2OFsncYO6eg/exec"; // Your Apps Script Web App URL
+const PUBLIC_TOKEN = "GENERATOR_PUBLIC_v1"; // Public token, safe for frontend
+
+const form = document.getElementById("genForm");
+const statusDiv = document.getElementById("status");
+
+form.addEventListener("submit", e=>{
+  e.preventDefault();
+
+  statusDiv.innerHTML = '<span class="loading">⏳ Submitting...</span>';
+  statusDiv.style.color = "#333";
+
+  const formData = new FormData(form);
+  formData.append("publicToken", PUBLIC_TOKEN);
+
+  fetch(scriptURL,{
+    method:"POST",
+    body:formData
+  })
+  .then(res=>res.text())
+  .then(data=>{
+    if(data === "Success"){
+      statusDiv.style.color="green";
+      statusDiv.innerHTML="✔ Submission Successful";
+      form.reset();
+    }else{
+      statusDiv.style.color="red";
+      statusDiv.innerHTML=data;
+    }
+  })
+  .catch(()=>{
+    statusDiv.style.color="red";
+    statusDiv.innerHTML="Submission Failed";
+  });
+});
+</script>
+
+</body>
+</html>
